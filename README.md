@@ -7,7 +7,7 @@
 
 # Cosmic Data — Discover Pydantic Models & Validation
 
-**42 [Your Campus]** | **Author:** [your-intra]
+**42 Málaga** | **Author:** jmesa-ci
 **Version:** 3.0
 
 ## 📖 Summary
