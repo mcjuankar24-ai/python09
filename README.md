@@ -95,12 +95,3 @@ python3 ex2/space_crew.py
 flake8 .
 mypy .
 ```
-
-## 🤖 AI Usage Notice
-
-In line with the project's AI Instructions chapter, any AI-assisted code in
-this repository was reviewed, tested, and fully understood before
-submission. AI was used to reduce repetitive tasks and support learning,
-not to replace understanding of the underlying concepts: Pydantic model
-definition, field-level validation, custom business-rule validation with
-`model_validator`, and nested model relationships.
