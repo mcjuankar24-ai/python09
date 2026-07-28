@@ -1,5 +1,3 @@
-"""Módulo para el registro y validación de contactos alienígenas."""
-
 from datetime import datetime
 from enum import Enum
 from typing import Optional
@@ -7,7 +5,6 @@ from pydantic import BaseModel, Field, ValidationError, model_validator
 
 
 class ContactType(str, Enum):
-    """Tipos permitidos de contacto alienígena."""
 
     RADIO = "radio"
     VISUAL = "visual"
@@ -16,7 +13,6 @@ class ContactType(str, Enum):
 
 
 class AlienContact(BaseModel):
-    """Modelo que representa un reporte de contacto alienígena."""
 
     contact_id: str = Field(..., min_length=5, max_length=15)
     timestamp: datetime
@@ -30,22 +26,18 @@ class AlienContact(BaseModel):
 
     @model_validator(mode="after")
     def validate_business_rules(self) -> "AlienContact":
-        """Valida las reglas lógicas complejas del reporte
-        tras el tipado básico."""
-        # 1. Contact ID debe empezar por "AC"
         if not self.contact_id.startswith("AC"):
             raise ValueError("Contact ID must start with 'AC'")
 
-        # 2. Contactos físicos deben estar verificados obligatoriamente
         if self.contact_type == ContactType.PHYSICAL and not self.is_verified:
             raise ValueError("Physical contact reports must be verified")
 
-        # 3. El contacto telepático requiere un mínimo de 3 testigos
-        if self.contact_type == ContactType.TELEPATHIC and self.witness_count < 3:
-            raise ValueError("Telepathic contact requires at"
-                             " least 3 witnesses")
+        if (self.contact_type == ContactType.TELEPATHIC
+                and self.witness_count < 3):
+            raise ValueError(
+                "Telepathic contact requires at least 3 witnesses"
+            )
 
-        # 4. Señales fuertes (> 7.0) deben incluir el mensaje recibido
         if self.signal_strength > 7.0 and not self.message_received:
             raise ValueError("Strong signals (>7.0) should include "
                              "received messages")
@@ -54,7 +46,6 @@ class AlienContact(BaseModel):
 
 
 def main() -> None:
-    """Demostración de flujos correctos y erróneos de logs de contacto."""
     print("Alien Contact Log Validation")
     print("-" * 30)
 
@@ -62,7 +53,7 @@ def main() -> None:
     try:
         valid_contact = AlienContact(
             contact_id="AC_2024_001",
-            timestamp="2026-07-07T21:00:00",
+            timestamp=datetime.fromisoformat("2026-07-07T21:00:00"),
             location="Area 51, Nevada",
             contact_type=ContactType.RADIO,
             signal_strength=8.5,
@@ -84,7 +75,6 @@ def main() -> None:
 
     print("\n" + "-" * 30)
 
-    # 2. Contacto Inválido (Telepático con menos de 3 testigos)
     try:
         print("Attempting to create invalid telepathic contact"
               " (witness_count = 1)...")
@@ -95,7 +85,7 @@ def main() -> None:
             contact_type=ContactType.TELEPATHIC,
             signal_strength=4.0,
             duration_minutes=10,
-            witness_count=1,  # Rompe la regla (requiere >= 3)
+            witness_count=1,
             is_verified=True,
         )
     except ValidationError as e:

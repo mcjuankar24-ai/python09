@@ -42,30 +42,29 @@ class SpaceMission(BaseModel):
 
     @model_validator(mode="after")
     def validate_mission_safety(self) -> "SpaceMission":
-        """Valida que la tripulación y misión cumplan las medidas de seguridad."""
-        # 1. Mission ID debe comenzar con 'M'
         if not self.mission_id.startswith("M"):
             raise ValueError("Mission ID must start with 'M'")
 
-        # 2. Toda la tripulación de la lista debe estar activa
         if not all(member.is_active for member in self.crew):
             raise ValueError("All crew members must be active")
 
-        # 3. Debe haber al menos un rango superior (Commander o Captain) al mando
         has_leader = any(
-            member.rank in (Rank.COMMANDER, Rank.CAPTAIN) for member in self.crew
+            member.rank in (Rank.COMMANDER, Rank.CAPTAIN)
+            for member in self.crew
         )
         if not has_leader:
-            raise ValueError("Mission must have at least one Commander or Captain")
+            raise ValueError(
+                "Mission must have at least one Commander or Captain"
+            )
 
-        # 4. Misiones largas (> 365 días) exigen un 50% o más de personal experimentado (5+ años)
         if self.duration_days > 365:
             experienced_count = sum(
                 1 for member in self.crew if member.years_experience >= 5
             )
             if (experienced_count / len(self.crew)) < 0.5:
                 raise ValueError(
-                    "Long missions (> 365 days) need 50% experienced crew (5+ years)"
+                    "Long missions (>365 days) need 50% experienced "
+                    "crew (5+ yrs)"
                 )
 
         return self
@@ -108,8 +107,8 @@ def main() -> None:
             mission_id="M2024_MARS",
             mission_name="Mars Colony Establishment",
             destination="Mars",
-            launch_date="2026-12-01T08:00:00",
-            duration_days=900,  # Larga, requiere >= 50% exp. Aquí 2 de 3 tienen >= 5 años (66%) -> OK
+            launch_date=datetime.fromisoformat("2026-12-01T08:00:00"),
+            duration_days=900,
             crew=[leader, officer_1, officer_2],
             budget_millions=2500.0,
         )
@@ -130,7 +129,8 @@ def main() -> None:
 
     # 2. Misión Inválida (Sin líder con rango Commander o Captain)
     try:
-        print("Attempting to create a mission without a Commander or Captain...")
+        print("Attempting to create a mission "
+              "without a Commander or Captain...")
         SpaceMission(
             mission_id="M2024_MOON",
             mission_name="Lunar Mining Trip",
